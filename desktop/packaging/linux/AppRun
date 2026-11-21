@@ -3,5 +3,8 @@ HERE=$(dirname "$(readlink -f "$0")")
 APPDIR=${APPDIR:-$HERE}
 export APPDIR
 LD_LIBRARY_PATH="$APPDIR/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+if ! { ldconfig -p || /sbin/ldconfig -p; } 2>/dev/null | grep -q 'libssl\.so\.3 '; then
+    LD_LIBRARY_PATH="$APPDIR/usr/lib/openssl3${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+fi
 export LD_LIBRARY_PATH
 exec "$HERE/bin/TeleDrive Beta" "$@"
