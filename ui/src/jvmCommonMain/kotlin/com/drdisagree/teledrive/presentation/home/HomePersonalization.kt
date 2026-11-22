@@ -25,6 +25,7 @@ internal fun formatHomeDateTime(now: ZonedDateTime, personalization: HomePersona
         AppLanguage.SYSTEM -> Locale.getDefault()
         AppLanguage.ENGLISH -> Locale.ENGLISH
         AppLanguage.INDONESIAN -> Locale.forLanguageTag("id-ID")
+        AppLanguage.ITALIAN -> Locale.forLanguageTag("it-IT")
         AppLanguage.SPANISH -> Locale.forLanguageTag("es-ES")
         AppLanguage.RUSSIAN -> Locale.forLanguageTag("ru-RU")
         AppLanguage.PORTUGUESE_BR -> Locale.forLanguageTag("pt-BR")
