@@ -998,7 +998,7 @@
     <string name="home_greeting_morning">Selamat pagi, %1$s</string>
     <string name="home_greeting_named">Halo, %1$s</string>
     <string name="home_trash_summary">Item: %1$d · %2$s</string>
-    <string name="player_buffering_percent">Memuat video · %1$d%%</string>
+    <string name="player_buffering_percent">Memuat video · %1$d%</string>
     <string name="preview_text_cancel">Batal</string>
     <string name="preview_text_copy_all">Salin semua teks</string>
     <string name="preview_text_copy_done">Disalin ke papan klip</string>

@@ -1004,7 +1004,7 @@
     <string name="home_greeting_morning">Buenos días, %1$s</string>
     <string name="home_greeting_named">Hola, %1$s</string>
     <string name="home_trash_summary">Elementos: %1$d · %2$s</string>
-    <string name="player_buffering_percent">Cargando video · %1$d%%</string>
+    <string name="player_buffering_percent">Cargando video · %1$d%</string>
     <string name="preview_text_cancel">Cancelar</string>
     <string name="preview_text_copy_all">Copiar todo el texto</string>
     <string name="preview_text_copy_done">Copiado al portapapeles</string>
