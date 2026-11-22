@@ -76,6 +76,7 @@ import com.drdisagree.teledrive.resources.player_hide_subtitles
 import com.drdisagree.teledrive.resources.player_mute
 import com.drdisagree.teledrive.resources.player_pause
 import com.drdisagree.teledrive.resources.player_play
+import com.drdisagree.teledrive.resources.player_playback_failed
 import com.drdisagree.teledrive.resources.player_repeat_off
 import com.drdisagree.teledrive.resources.player_repeat_one
 import com.drdisagree.teledrive.resources.player_replay
@@ -123,6 +124,7 @@ fun DesktopMediaPlayer(
     var scaling by remember { mutableStateOf(VideoScaling.FIT) }
     var controlsVisible by remember { mutableStateOf(true) }
     var interactionTick by remember { mutableIntStateOf(0) }
+    var playbackError by remember { mutableStateOf(false) }
 
     val player = remember {
         factory.mediaPlayers().newEmbeddedMediaPlayer().apply {
@@ -168,10 +170,15 @@ fun DesktopMediaPlayer(
                 }
 
                 override fun error(mediaPlayer: MediaPlayer) {
+                    com.drdisagree.teledrive.core.common.SafeLog.w(
+                        "DesktopMediaPlayer",
+                        "VLC playback error"
+                    )
                     playing = false
                     finished = true
                     buffering = false
                     bufferPercent = 0f
+                    playbackError = true
                 }
             })
         }
@@ -188,6 +195,7 @@ fun DesktopMediaPlayer(
         finished = false
         buffering = true
         bufferPercent = 0f
+        playbackError = false
         timeMs = 0L
         durationMs = 0L
         player.media().play(mrl)
@@ -314,6 +322,35 @@ fun DesktopMediaPlayer(
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
+                        }
+                    }
+                }
+
+                if (playbackError) {
+                    Surface(
+                        color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.94f),
+                        shape = MaterialTheme.shapes.large,
+                        tonalElevation = 4.dp
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(horizontal = 18.dp, vertical = 14.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(
+                                text = stringResource(Res.string.player_playback_failed),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onErrorContainer
+                            )
+                            TextButton(onClick = {
+                                playbackError = false
+                                finished = false
+                                buffering = true
+                                bufferPercent = 0f
+                                player.controls().play()
+                            }) {
+                                Text(stringResource(Res.string.player_play))
+                            }
                         }
                     }
                 }
