@@ -29,6 +29,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import com.drdisagree.teledrive.presentation.components.WorkspaceTopAppBar as TopAppBar
@@ -692,8 +693,9 @@ private fun BackupSection(
     SettingsSectionTitle(stringResource(Res.string.settings_backup_folders_title))
 
     val backupFolders by viewModel.backupFolders.collectAsStateWithLifecycle()
+    val pausedFolders by viewModel.pausedBackupFolders.collectAsStateWithLifecycle()
 
-    if (prefs.autoBackupEnabled && backupFolders.isEmpty()) {
+    if (prefs.autoBackupEnabled && (backupFolders - pausedFolders).isEmpty()) {
         Surface(
             shape = MaterialTheme.shapes.extraLarge,
             color = MaterialTheme.colorScheme.errorContainer,
@@ -738,7 +740,15 @@ private fun BackupSection(
                         .substringAfterLast('/')
                         .substringAfterLast('\\'),
                     subtitle = stringResource(Res.string.backup_folder_subtitle, folder),
-                    onClick = { folderToRemove = folder }
+                    onClick = { folderToRemove = folder },
+                    trailing = {
+                        Switch(
+                            checked = folder !in pausedFolders,
+                            onCheckedChange = { on ->
+                                viewModel.setBackupFolderPaused(folder, paused = !on)
+                            }
+                        )
+                    }
                 )
             }
         }
