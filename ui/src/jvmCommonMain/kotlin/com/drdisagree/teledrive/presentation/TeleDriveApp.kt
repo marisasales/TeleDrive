@@ -154,6 +154,7 @@ fun TeleDriveApp(
 
     val pendingUpdate by viewModel.pendingUpdate.collectAsStateWithLifecycle()
     val sessionBroken by viewModel.sessionBroken.collectAsStateWithLifecycle()
+    val sessionRevoked by viewModel.sessionRevoked.collectAsStateWithLifecycle()
     val damagedUploadNames by viewModel.damagedUploadNames.collectAsStateWithLifecycle()
     val urlOpener = LocalUrlOpener.current
 
@@ -215,8 +216,11 @@ fun TeleDriveApp(
                     driveMissing = viewModel.driveMissing
                 )
             }
-            if (sessionBroken) {
-                SessionBrokenDialog(onSignInAgain = viewModel::resetSession)
+            if (sessionBroken || sessionRevoked) {
+                SessionBrokenDialog(
+                    revoked = sessionRevoked && !sessionBroken,
+                    onSignInAgain = viewModel::resetSession
+                )
             }
             if (damagedUploadNames.isNotEmpty() && !state.loading && !state.locked) {
                 DamagedUploadsDialog(
