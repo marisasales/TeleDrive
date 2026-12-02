@@ -89,6 +89,7 @@ import com.drdisagree.teledrive.resources.settings_archived_shortcut
 import com.drdisagree.teledrive.resources.settings_auto_clear_trash
 import com.drdisagree.teledrive.resources.settings_auto_lock
 import com.drdisagree.teledrive.resources.settings_automatic_backup
+import com.drdisagree.teledrive.resources.settings_back_new_files_instantly
 import com.drdisagree.teledrive.resources.settings_back_new_media_instantly
 import com.drdisagree.teledrive.resources.settings_background_playback
 import com.drdisagree.teledrive.resources.settings_backup_folders_title
@@ -167,6 +168,8 @@ import com.drdisagree.teledrive.resources.settings_shown_channels_private_owned
 import com.drdisagree.teledrive.resources.settings_shows_archived_collection_home
 import com.drdisagree.teledrive.resources.settings_shows_hidden_collection_home
 import com.drdisagree.teledrive.resources.settings_skip_files_larger_than
+import com.drdisagree.teledrive.resources.settings_start_with_computer
+import com.drdisagree.teledrive.resources.settings_start_with_computer_summary
 import com.drdisagree.teledrive.resources.settings_state_connected
 import com.drdisagree.teledrive.resources.settings_state_connecting
 import com.drdisagree.teledrive.resources.settings_state_syncing
@@ -180,6 +183,7 @@ import com.drdisagree.teledrive.resources.settings_transfers_wi_fi_only
 import com.drdisagree.teledrive.resources.settings_transfers_wi_fi_only_summary
 import com.drdisagree.teledrive.resources.settings_turn_off_app_lock
 import com.drdisagree.teledrive.resources.settings_unlock_files_encrypted_earlier
+import com.drdisagree.teledrive.resources.settings_uploads_new_files_soon
 import com.drdisagree.teledrive.resources.settings_uploads_photos_videos_soon
 import com.drdisagree.teledrive.resources.settings_uploads_stay_unencrypted_set
 import com.drdisagree.teledrive.resources.settings_use_wallpaper_colors_available
@@ -541,6 +545,7 @@ private fun BackupSection(
     onOpenExclusions: () -> Unit
 ) {
     val prefs = state.preferences
+    val capabilities = LocalPlatformCapabilities.current
     var folderToRemove by remember { mutableStateOf<String?>(null) }
     val folderUnreadableMessage = UiText.Resource(Res.string.settings_folder_unreadable)
     val folderPicker = LocalFolderPicker.current
@@ -607,11 +612,33 @@ private fun BackupSection(
         }
         add(visible = prefs.autoBackupEnabled) {
             SettingsSwitchRow(
-                title = stringResource(Res.string.settings_back_new_media_instantly),
-                subtitle = stringResource(Res.string.settings_uploads_photos_videos_soon),
+                title = stringResource(
+                    if (capabilities.supportsBackupConditions) {
+                        Res.string.settings_back_new_media_instantly
+                    } else {
+                        Res.string.settings_back_new_files_instantly
+                    }
+                ),
+                subtitle = stringResource(
+                    if (capabilities.supportsBackupConditions) {
+                        Res.string.settings_uploads_photos_videos_soon
+                    } else {
+                        Res.string.settings_uploads_new_files_soon
+                    }
+                ),
                 checked = prefs.instantBackupEnabled,
                 onChange = { value ->
                     viewModel.update { it.copy(instantBackupEnabled = value) }
+                }
+            )
+        }
+        add(visible = prefs.autoBackupEnabled && capabilities.supportsStartWithComputer) {
+            SettingsSwitchRow(
+                title = stringResource(Res.string.settings_start_with_computer),
+                subtitle = stringResource(Res.string.settings_start_with_computer_summary),
+                checked = prefs.startWithComputer,
+                onChange = { value ->
+                    viewModel.update { it.copy(startWithComputer = value) }
                 }
             )
         }
@@ -629,7 +656,7 @@ private fun BackupSection(
                 onClick = { showIntervalDialog = true }
             )
         }
-        add {
+        add(visible = capabilities.supportsBackupConditions) {
             SettingsSwitchRow(
                 title = stringResource(Res.string.settings_wi_fi_only),
                 subtitle = stringResource(Res.string.settings_wi_fi_only_summary),
@@ -637,7 +664,7 @@ private fun BackupSection(
                 onChange = { value -> viewModel.update { it.copy(backupWifiOnly = value) } }
             )
         }
-        add {
+        add(visible = capabilities.supportsBackupConditions) {
             SettingsSwitchRow(
                 title = stringResource(Res.string.settings_only_charging),
                 checked = prefs.backupChargingOnly,
@@ -707,7 +734,9 @@ private fun BackupSection(
         customFolders.forEach { folder ->
             add {
                 SettingsClickRow(
-                    title = folder.substringAfterLast('/'),
+                    title = folder.trimEnd('/', '\\')
+                        .substringAfterLast('/')
+                        .substringAfterLast('\\'),
                     subtitle = stringResource(Res.string.backup_folder_subtitle, folder),
                     onClick = { folderToRemove = folder }
                 )

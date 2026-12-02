@@ -1078,4 +1078,8 @@
     <string name="trash_total_size">Tamaño total: %1$s</string>
     <string name="view_mode_grid">Vista de cuadrícula</string>
     <string name="view_mode_list">Vista de lista</string>
+    <string name="settings_back_new_files_instantly">Hacer copia de archivos nuevos al instante</string>
+    <string name="settings_uploads_new_files_soon">Sube los archivos nuevos y modificados en cuanto aparecen</string>
+    <string name="settings_start_with_computer">Iniciar con el equipo</string>
+    <string name="settings_start_with_computer_summary">Se abre en la bandeja para que las copias sigan</string>
 </resources>

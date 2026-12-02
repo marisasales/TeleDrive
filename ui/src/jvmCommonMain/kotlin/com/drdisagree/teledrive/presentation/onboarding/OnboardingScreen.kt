@@ -1402,7 +1402,9 @@ private fun BackupSetupStep(
         description = stringResource(Res.string.onboarding_choose_what_back_change)
     ) {
         SectionLabel(stringResource(Res.string.onboarding_section_folders))
-        ToggleCard(stringResource(Res.string.onboarding_toggle_camera), state.backupDcim, onDcim)
+        if (state.cameraFolderAvailable) {
+            ToggleCard(stringResource(Res.string.onboarding_toggle_camera), state.backupDcim, onDcim)
+        }
         ToggleCard(
             stringResource(Res.string.onboarding_toggle_pictures),
             state.backupPictures,
@@ -1416,7 +1418,13 @@ private fun BackupSetupStep(
             state.autoBackupEnabled,
             onAutoBackup
         )
-        ToggleCard(stringResource(Res.string.onboarding_toggle_wifi_only), state.wifiOnly, onWifiOnly)
+        if (state.backupConditionsAvailable) {
+            ToggleCard(
+                stringResource(Res.string.onboarding_toggle_wifi_only),
+                state.wifiOnly,
+                onWifiOnly
+            )
+        }
         Spacer(Modifier.height(32.dp))
         BigButton(
             label = if (finishing) "Syncing your drive…" else "Finish setup",

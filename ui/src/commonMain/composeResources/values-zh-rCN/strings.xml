@@ -1064,4 +1064,8 @@
     <string name="shortcuts_press_keys">按下新的快捷键</string>
     <string name="shortcuts_reset">重置</string>
     <string name="shortcuts_reset_all">全部重置</string>
+    <string name="settings_back_new_files_instantly">立即备份新文件</string>
+    <string name="settings_uploads_new_files_soon">新文件或改动的文件出现后立即上传</string>
+    <string name="settings_start_with_computer">开机时启动</string>
+    <string name="settings_start_with_computer_summary">在托盘中启动，备份持续运行</string>
 </resources>

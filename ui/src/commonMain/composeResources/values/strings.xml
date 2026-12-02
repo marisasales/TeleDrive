@@ -1078,4 +1078,8 @@
     <string name="shortcut_action_previous_preview">Previous item</string>
     <string name="shortcut_action_next_preview">Next item</string>
     <string name="shortcut_action_close_preview">Close preview</string>
+    <string name="settings_back_new_files_instantly">Back up new files instantly</string>
+    <string name="settings_uploads_new_files_soon">Uploads new and changed files as soon as they appear</string>
+    <string name="settings_start_with_computer">Start with computer</string>
+    <string name="settings_start_with_computer_summary">Opens in the tray so backups keep running</string>
 </resources>

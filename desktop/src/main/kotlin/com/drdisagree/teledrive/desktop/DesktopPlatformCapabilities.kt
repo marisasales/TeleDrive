@@ -7,7 +7,11 @@ class DesktopPlatformCapabilities : PlatformCapabilities {
     private val uiPreferences = java.util.prefs.Preferences.userRoot()
         .node("com/drdisagree/teledrive/desktop-ui")
 
-    override val supportsAutoBackup: Boolean = false
+    override val supportsAutoBackup: Boolean = true
+
+    override val supportsBackupConditions: Boolean = false
+
+    override val supportsStartWithComputer: Boolean = true
 
     override val requiresPermissions: Boolean = false
 
