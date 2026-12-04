@@ -19,6 +19,43 @@ object MimeTypes {
         "tex", "diff", "patch", "gitignore", "dockerfile", "makefile"
     )
 
+    /** Media extensions whose platform MIME lookup is missing or unreliable. */
+    val byExtension: Map<String, String> = mapOf(
+        "ts" to "video/mp2t",
+        "m2ts" to "video/mp2t",
+        "mts" to "video/mp2t",
+        "m2t" to "video/mp2t",
+        "avi" to "video/x-msvideo",
+        "wmv" to "video/x-ms-wmv",
+        "flv" to "video/x-flv",
+        "f4v" to "video/x-f4v",
+        "asf" to "video/x-ms-asf",
+        "vob" to "video/mpeg",
+        "3gp" to "video/3gpp",
+        "3g2" to "video/3gpp2",
+        "mkv" to "video/x-matroska",
+        "mka" to "audio/x-matroska",
+        "wma" to "audio/x-ms-wma",
+        "amr" to "audio/amr",
+        "mid" to "audio/midi",
+        "midi" to "audio/midi",
+        "aif" to "audio/aiff",
+        "aiff" to "audio/aiff",
+        "m4b" to "audio/mp4",
+        "flac" to "audio/flac",
+        "opus" to "audio/opus",
+        "7z" to "application/x-7z-compressed",
+        "rar" to "application/vnd.rar",
+        "md" to "text/markdown",
+        "json" to "application/json",
+        "yml" to "application/yaml",
+        "yaml" to "application/yaml",
+        "heic" to "image/heic",
+        "heif" to "image/heif",
+        "apk" to "application/vnd.android.package-archive"
+>>>>>>> 2924bd4 (Recognise .ts and other media extensions so they play as video or audio #164)
+    )
+
     fun fromFileName(fileName: String): String {
         val extension = fileName.substringAfterLast('.', "").lowercase()
         if (extension.isEmpty()) {
@@ -30,6 +67,7 @@ object MimeTypes {
                 GENERIC
             }
         }
+        byExtension[extension]?.let { return it }
         val platform = platformMimeTypeFromExtension(extension)
         if (platform != null && platform != GENERIC) return platform
         return when {
@@ -41,17 +79,12 @@ object MimeTypes {
                 else -> "text/plain"
             }
 
-            extension == "mkv" -> "video/x-matroska"
-            extension == "flac" -> "audio/flac"
-            extension == "opus" -> "audio/opus"
-            extension == "7z" -> "application/x-7z-compressed"
-            extension == "rar" -> "application/vnd.rar"
-            extension == "heic" -> "image/heic"
-            extension == "heif" -> "image/heif"
-            extension == "apk" -> "application/vnd.android.package-archive"
             else -> GENERIC
         }
     }
+
+    fun effective(mimeType: String?, fileName: String): String =
+        mimeType?.takeIf { it.isNotBlank() && it != GENERIC } ?: fromFileName(fileName)
 
     fun isImage(mimeType: String): Boolean = mimeType.startsWith("image/")
 
