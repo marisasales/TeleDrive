@@ -1,4 +1,4 @@
-package com.drdisagree.teledrive.presentation.files
+﻿package com.drdisagree.teledrive.presentation.files
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -969,7 +969,7 @@ fun FilesScreen(
                             remoteImportConfirmedUnencrypted = false
                             snackbarHostState.showSnackbar(
                                 if (failed == 0) "Importados: $imported"
-                                else "Importados: $imported · Falhas: $failed"
+                                else "Importados: $imported Â· Falhas: $failed"
                             )
                         }
                     }
@@ -1109,7 +1109,7 @@ private fun Breadcrumbs(
         if (collapsed.isNotEmpty()) {
             Box {
                 CrumbLabel(
-                    text = "…",
+                    text = "â€¦",
                     current = false,
                     onClick = { showCollapsed = true }
                 )
@@ -1473,8 +1473,12 @@ private fun FilesGridContent(
             val folderSelected = folder.id in state.folderSelection
             if (state.viewMode == ViewMode.GRID) {
                 val onClick = {
-                    if (!isDesktop && state.selectionMode) viewModel.toggleFolderSelection(folder.id)
-                    else onOpenFolder(folder.id)
+                    if (!isDesktop && state.selectionMode) {
+                        viewModel.toggleFolderSelection(folder.id)
+                    } else {
+                        viewModel.clearSelection()
+                        onOpenFolder(folder.id)
+                    }
                 }
                 val onLongClick = { viewModel.toggleFolderSelection(folder.id) }
                 if (isDesktop) {
@@ -1484,7 +1488,7 @@ private fun FilesGridContent(
                         onClick = onClick,
                         onLongClick = onLongClick,
                         clickToSelect = state.desktopClickToSelect,
-                        onDoubleClick = { onOpenFolder(folder.id) },
+                        onDoubleClick = { viewModel.clearSelection(); onOpenFolder(folder.id) },
                         folderColor = FolderColorPalette.colorForKey(
                             state.folderColors[folder.id]
                         ),
@@ -1501,7 +1505,7 @@ private fun FilesGridContent(
                         onClick = onClick,
                         onLongClick = onLongClick,
                         clickToSelect = isDesktop && state.desktopClickToSelect,
-                        onDoubleClick = { onOpenFolder(folder.id) },
+                        onDoubleClick = { viewModel.clearSelection(); onOpenFolder(folder.id) },
                         folderColor = FolderColorPalette.colorForKey(
                             state.folderColors[folder.id]
                         ),
@@ -1518,7 +1522,7 @@ private fun FilesGridContent(
                     selected = folderSelected,
                     showSelectionControl = isDesktop && (!state.desktopClickToSelect || folderSelected),
                     clickToSelect = isDesktop && state.desktopClickToSelect,
-                    onDoubleClick = { onOpenFolder(folder.id) },
+                    onDoubleClick = { viewModel.clearSelection(); onOpenFolder(folder.id) },
                     folderColor = FolderColorPalette.colorForKey(
                         state.folderColors[folder.id]
                     ),
@@ -1527,8 +1531,12 @@ private fun FilesGridContent(
                         viewModel.setFolderColor(folder.id, colorKey)
                     },
                     onClick = {
-                        if (!isDesktop && state.selectionMode) viewModel.toggleFolderSelection(folder.id)
-                        else onOpenFolder(folder.id)
+                        if (!isDesktop && state.selectionMode) {
+                            viewModel.toggleFolderSelection(folder.id)
+                        } else {
+                            viewModel.clearSelection()
+                            onOpenFolder(folder.id)
+                        }
                     },
                     onLongClick = { viewModel.toggleFolderSelection(folder.id) },
                     modifier = Modifier
