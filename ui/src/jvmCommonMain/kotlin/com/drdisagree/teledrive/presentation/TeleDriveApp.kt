@@ -1,4 +1,4 @@
-package com.drdisagree.teledrive.presentation
+﻿package com.drdisagree.teledrive.presentation
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -121,6 +121,12 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import com.drdisagree.teledrive.presentation.common.CollectSnackbarMessages
+import com.drdisagree.teledrive.presentation.common.UserNotices
+import org.koin.compose.koinInject
+import androidx.compose.ui.unit.Dp
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarHost
 import com.drdisagree.teledrive.presentation.common.platformConfiguration
 import com.drdisagree.teledrive.presentation.navigation.isReadyForNavigation
 
@@ -319,116 +325,122 @@ private fun MainScaffold(
         onDestinationHandled()
     }
 
-    if (
-        isDesktop && onboardingComplete &&
-        !currentDestination.let { it?.hasRoute(Route.Onboarding::class) == true } &&
-        currentDestination?.hasRoute(Route.Preview::class) != true
-    ) {
-        val activeTransferCount by koinInject<TransferRepository>()
-            .observeActiveCount().collectAsStateWithLifecycle(initialValue = 0)
-        val trashItemCount by koinInject<TrashRepository>()
-            .observeTrash().map { it.size }.collectAsStateWithLifecycle(initialValue = 0)
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
+    Box(Modifier.fillMaxSize()) {
+        if (
+            isDesktop && onboardingComplete &&
+            !currentDestination.let { it?.hasRoute(Route.Onboarding::class) == true } &&
+            currentDestination?.hasRoute(Route.Preview::class) != true
         ) {
-            DesktopNavigationSidebar(
-                selectedDestination = TopLevelDestination.entries.firstOrNull { destination ->
-                    currentDestination?.hasRoute(destination.route::class) == true
-                },
-                trashSelected = currentDestination?.hasRoute<Route.Trash>() == true,
-                transfersSelected = currentDestination?.hasRoute<Route.Transfers>() == true,
-                collapsed = sidebarCollapsed,
-                onToggleCollapsed = {
-                    sidebarCollapsed = !sidebarCollapsed
-                    platformCapabilities.saveNavigationSidebarCollapsed(sidebarCollapsed)
-                },
-                onNavigate = { navigateTopLevel(navController, it) },
-                onOpenTrash = { navController.navigateOnce(Route.Trash) },
-                onOpenTransfers = { navController.navigateOnce(Route.Transfers) },
-                activeTransferCount = activeTransferCount,
-                trashItemCount = trashItemCount
-            )
-            AppNavHost(
-                navController = navController,
-                startDestination = startDestination,
-                modifier = Modifier.fillMaxSize()
-            )
-        }
-    } else if (useRail && isTopLevel) {
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
-        ) {
-            NavigationRail(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
-                TopLevelDestination.entries.forEach { destination ->
-                    val selected =
-                        currentDestination?.hasRoute(destination.route::class) == true
-                    NavigationRailItem(
-                        selected = selected,
-                        onClick = { if (!selected) navigateTopLevel(navController, destination) },
-                        icon = {
-                            Icon(
-                                if (selected) destination.selectedIcon else destination.icon,
-                                contentDescription = stringResource(destination.labelRes)
-                            )
-                        },
-                        label = { Text(stringResource(destination.labelRes)) }
-                    )
-                }
-            }
-            AppNavHost(
-                navController = navController,
-                startDestination = startDestination,
+            val activeTransferCount by koinInject<TransferRepository>()
+                .observeActiveCount().collectAsStateWithLifecycle(initialValue = 0)
+            val trashItemCount by koinInject<TrashRepository>()
+                .observeTrash().map { it.size }.collectAsStateWithLifecycle(initialValue = 0)
+            Row(
                 modifier = Modifier
                     .fillMaxSize()
-                    .consumeWindowInsets(WindowInsets.systemBars.only(WindowInsetsSides.Start)),
-                verticalTabMotion = true
-            )
-        }
-    } else {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
-        ) {
-            CompositionLocalProvider(
-                LocalBottomBarHeight provides BottomBarHeight
+                    .background(MaterialTheme.colorScheme.background)
             ) {
+                DesktopNavigationSidebar(
+                    selectedDestination = TopLevelDestination.entries.firstOrNull { destination ->
+                        currentDestination?.hasRoute(destination.route::class) == true
+                    },
+                    trashSelected = currentDestination?.hasRoute<Route.Trash>() == true,
+                    transfersSelected = currentDestination?.hasRoute<Route.Transfers>() == true,
+                    collapsed = sidebarCollapsed,
+                    onToggleCollapsed = {
+                        sidebarCollapsed = !sidebarCollapsed
+                        platformCapabilities.saveNavigationSidebarCollapsed(sidebarCollapsed)
+                    },
+                    onNavigate = { navigateTopLevel(navController, it) },
+                    onOpenTrash = { navController.navigateOnce(Route.Trash) },
+                    onOpenTransfers = { navController.navigateOnce(Route.Transfers) },
+                    activeTransferCount = activeTransferCount,
+                    trashItemCount = trashItemCount
+                )
                 AppNavHost(
                     navController = navController,
                     startDestination = startDestination,
                     modifier = Modifier.fillMaxSize()
                 )
             }
-            var navSlots by remember { mutableStateOf(emptyMap<Int, DpRect>()) }
-            val topLevelIndex = TopLevelDestination.entries.indexOfFirst { destination ->
-                currentDestination?.hasRoute(destination.route::class) == true
-            }
-            var selectedNavIndex by remember { mutableIntStateOf(0) }
-            LaunchedEffect(topLevelIndex) {
-                if (topLevelIndex >= 0) selectedNavIndex = topLevelIndex
-            }
-            AnimatedVisibility(
-                visible = isTopLevel,
-                enter = slideInVertically(barSlideSpec()) { height -> height } +
-                        fadeIn(tween(BAR_SLIDE_MS)),
-                exit = slideOutVertically(barSlideSpec()) { height -> height } +
-                        fadeOut(tween(BAR_SLIDE_MS)),
-                modifier = Modifier.align(Alignment.BottomCenter)
+        } else if (useRail && isTopLevel) {
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.background)
             ) {
-                FloatingNavigationBar(
-                    selectedIndex = selectedNavIndex,
-                    onNavigate = { navigateTopLevel(navController, it) },
-                    slots = navSlots,
-                    onSlotMeasured = { index, slot ->
-                        if (navSlots[index] != slot) navSlots = navSlots + (index to slot)
+                NavigationRail(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+                    TopLevelDestination.entries.forEach { destination ->
+                        val selected =
+                            currentDestination?.hasRoute(destination.route::class) == true
+                        NavigationRailItem(
+                            selected = selected,
+                            onClick = { if (!selected) navigateTopLevel(navController, destination) },
+                            icon = {
+                                Icon(
+                                    if (selected) destination.selectedIcon else destination.icon,
+                                    contentDescription = stringResource(destination.labelRes)
+                                )
+                            },
+                            label = { Text(stringResource(destination.labelRes)) }
+                        )
                     }
+                }
+                AppNavHost(
+                    navController = navController,
+                    startDestination = startDestination,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .consumeWindowInsets(WindowInsets.systemBars.only(WindowInsetsSides.Start)),
+                    verticalTabMotion = true
                 )
             }
+        } else {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.background)
+            ) {
+                CompositionLocalProvider(
+                    LocalBottomBarHeight provides BottomBarHeight
+                ) {
+                    AppNavHost(
+                        navController = navController,
+                        startDestination = startDestination,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+                var navSlots by remember { mutableStateOf(emptyMap<Int, DpRect>()) }
+                val topLevelIndex = TopLevelDestination.entries.indexOfFirst { destination ->
+                    currentDestination?.hasRoute(destination.route::class) == true
+                }
+                var selectedNavIndex by remember { mutableIntStateOf(0) }
+                LaunchedEffect(topLevelIndex) {
+                    if (topLevelIndex >= 0) selectedNavIndex = topLevelIndex
+                }
+                AnimatedVisibility(
+                    visible = isTopLevel,
+                    enter = slideInVertically(barSlideSpec()) { height -> height } +
+                            fadeIn(tween(BAR_SLIDE_MS)),
+                    exit = slideOutVertically(barSlideSpec()) { height -> height } +
+                            fadeOut(tween(BAR_SLIDE_MS)),
+                    modifier = Modifier.align(Alignment.BottomCenter)
+                ) {
+                    FloatingNavigationBar(
+                        selectedIndex = selectedNavIndex,
+                        onNavigate = { navigateTopLevel(navController, it) },
+                        slots = navSlots,
+                        onSlotMeasured = { index, slot ->
+                            if (navSlots[index] != slot) navSlots = navSlots + (index to slot)
+                        }
+                    )
+                }
+            }
         }
+        NoticeHost(
+            bottomInset = if (!isDesktop && !useRail && isTopLevel) BottomBarHeight else 0.dp,
+            modifier = Modifier.align(Alignment.BottomCenter)
+        )
     }
 }
 
@@ -689,6 +701,20 @@ internal fun DesktopNavigationSidebar(
             Spacer(Modifier.height(8.dp))
         }
     }
+}
+
+@Composable
+private fun NoticeHost(bottomInset: Dp, modifier: Modifier = Modifier) {
+    val notices = koinInject<UserNotices>()
+    val hostState = remember { SnackbarHostState() }
+    CollectSnackbarMessages(notices.messages, hostState)
+    val inset by animateDpAsState(targetValue = bottomInset, label = "noticeInset")
+    SnackbarHost(
+        hostState = hostState,
+        modifier = modifier
+            .windowInsetsPadding(WindowInsets.navigationBars)
+            .padding(bottom = inset)
+    )
 }
 
 /** A single pill slides between items instead of each item drawing its own indicator. */

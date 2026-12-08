@@ -1,5 +1,6 @@
 package com.drdisagree.teledrive.presentation.files
 
+import com.drdisagree.teledrive.core.files.MergedFolders
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -32,6 +33,7 @@ import com.drdisagree.teledrive.domain.repository.TrashRepository
 import com.drdisagree.teledrive.domain.usecase.MakeAvailableOfflineUseCase
 import com.drdisagree.teledrive.presentation.common.ListPosition
 import com.drdisagree.teledrive.presentation.common.UiText
+import com.drdisagree.teledrive.presentation.common.UserNotices
 import com.drdisagree.teledrive.presentation.common.toUiText
 import com.drdisagree.teledrive.presentation.components.SelectionCapabilities
 import com.drdisagree.teledrive.presentation.navigation.Route
@@ -58,6 +60,8 @@ import com.drdisagree.teledrive.resources.files_removed_local_copies
 import com.drdisagree.teledrive.resources.files_root_name
 import com.drdisagree.teledrive.resources.files_share_needs_local
 import com.drdisagree.teledrive.resources.files_sync_result
+import com.drdisagree.teledrive.resources.message_folder_deleted
+import com.drdisagree.teledrive.resources.message_folder_merged
 import com.drdisagree.teledrive.resources.message_moved_count
 import com.drdisagree.teledrive.resources.message_moved_to_trash_count
 import com.drdisagree.teledrive.resources.message_nothing_to_download
@@ -101,7 +105,9 @@ class FilesViewModel(
     private val fileImporter: FileImporter,
     private val pendingShare: PendingShare,
     private val makeAvailableOffline: MakeAvailableOfflineUseCase,
-    private val clipboard: FileClipboard
+    private val clipboard: FileClipboard,
+    private val notices: UserNotices,
+    private val mergedFolders: MergedFolders
 ) : ViewModel() {
 
     private val folderId: String? = savedStateHandle.toRoute<Route.Files>().folderId
@@ -235,11 +241,30 @@ class FilesViewModel(
             sortDirection = prefs.sortDirection,
             showHidden = prefs.showHiddenFiles,
             loaded = true,
+            folderGone = folderId != null && (folder == null || folder.isTrashed),
             capabilities = capabilities,
             folderColors = prefs.folderColors,
             desktopClickToSelect = prefs.desktopClickToSelect
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), FilesUiState())
+
+    private var folderGoneNoticed = false
+
+    suspend fun onFolderGone(): String? {
+        val survivor = folderId
+            ?.let(mergedFolders::survivorOf)
+            ?.takeIf { id -> fileRepository.getFolder(id)?.isTrashed == false }
+        if (!folderGoneNoticed) {
+            folderGoneNoticed = true
+            notices.post(
+                UiText.Resource(
+                    if (survivor != null) Res.string.message_folder_merged
+                    else Res.string.message_folder_deleted
+                )
+            )
+        }
+        return survivor
+    }
 
     private fun folderFlow(): Flow<DriveFolder?> =
         folderId?.let { fileRepository.observeFolder(it) }
