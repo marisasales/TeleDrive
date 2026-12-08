@@ -63,7 +63,7 @@ fun FileThumbnail(
             )
         } else {
             Icon(
-                imageVector = iconFor(file.category),
+                imageVector = iconFor(file.name, file.mimeType, file.category),
                 contentDescription = contentDescription,
                 modifier = Modifier.size(
                     if (allowThumbnailGeneration) 28.dp
