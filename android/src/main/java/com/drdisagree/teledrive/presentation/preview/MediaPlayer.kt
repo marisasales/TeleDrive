@@ -74,6 +74,7 @@ import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import coil3.compose.AsyncImage
+import com.drdisagree.teledrive.core.common.SafeLog
 import com.drdisagree.teledrive.core.media.PipController
 import com.drdisagree.teledrive.core.media.TelegramDataSourceFactory
 import com.drdisagree.teledrive.core.media.ThumbnailModel
@@ -229,6 +230,7 @@ fun MediaPlayer(
             }
 
             override fun onPlayerError(error: PlaybackException) {
+                SafeLog.w(TAG, "Playback error ${error.errorCodeName}", error)
                 when (error.errorCode) {
                     PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED -> {
                         decoderFailed = true
@@ -548,6 +550,7 @@ private fun AudioStage(player: Player, fallbackTitle: String, modifier: Modifier
 private fun VideoSize.toRational(): Rational? =
     if (width > 0 && height > 0) Rational(width, height) else null
 
+private const val TAG = "MediaPlayer"
 private const val CONTROLLER_TIMEOUT_MS = 3_000L
 private const val MAX_BUFFER_BYTES = 32 * 1024 * 1024
 private const val LOCK_ALPHA = 0.7f

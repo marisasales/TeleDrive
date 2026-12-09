@@ -1,4 +1,4 @@
-package com.drdisagree.teledrive.desktop.media.player
+﻿package com.drdisagree.teledrive.desktop.media.player
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -794,6 +794,7 @@ private fun TrackMenuItem(label: String, selected: Boolean, onClick: () -> Unit)
     )
 }
 
+private const val TAG = "DesktopMediaPlayer"
 private const val VOLUME_STEP = 10
 private const val MAX_VOLUME = 200
 private const val CONTROLS_HIDE_DELAY_MS = 3_000L
