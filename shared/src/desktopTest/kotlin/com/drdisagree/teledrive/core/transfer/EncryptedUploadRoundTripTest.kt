@@ -233,7 +233,7 @@ class EncryptedUploadRoundTripTest {
             }
         }
         val thumbnails = object : ThumbnailStore {
-            override suspend fun thumbnailBytes(fileId: String): ByteArray? = null
+            override suspend fun thumbnailBytes(fileId: String, generateIfMissing: Boolean): ByteArray? = null
             override suspend fun uploadThumbnailFile(fileId: String): File? = null
             override suspend fun telegramThumbnailFile(fileId: String): File? = null
             override suspend fun storeFromDecrypted(fileId: String, plain: File) = Unit
