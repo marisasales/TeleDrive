@@ -52,12 +52,13 @@ exploran la misma unidad.
 - **Cifrado**: AES-256-GCM opcional para el contenido de los archivos, sus nombres, los pies de foto y el árbol de carpetas
 - **Gestión de archivos**: carpetas, favoritos, elementos ocultos y archivados, papelera y acciones masivas
 - **Streaming**: el video y el audio se reproducen directo desde Telegram, con búsqueda por posición, incluidos los archivos cifrados
-- **Vistas previas**: imágenes, PDFs, texto y contenido de ZIP se abren integrados
+- **Vistas previas**: imágenes, PDFs, texto, ZIP, documentos, hojas de cálculo y EPUB se abren integrados
 - **Múltiples unidades**: canales separados para lo personal, el trabajo o las fotos en una misma cuenta
 - **Compartir**: los archivos llegan desde la hoja de compartir de Android, y los bytes idénticos nunca se suben dos veces
 - **Transferencias**: cola en paralelo con pausa y reanudación que sobrevive a reinicios
 - **Recuperación**: reinstalas, inicias sesión, escribes tu frase de contraseña y la unidad entera vuelve
 - **Seguridad del dispositivo**: bloqueo de la app con biometría, bloqueo de capturas de pantalla y una caché local cifrada
+- **Apariencia**: el escritorio de Windows sigue el modo claro u oscuro del sistema y puede usar el color de énfasis actual; Android ofrece tema guardado y color dinámico
 
 ## Capturas de pantalla
 
@@ -74,6 +75,12 @@ ejecútalo. Se instala por usuario sin pedir permisos de administrador, agrega
 accesos directos al menú Inicio y al escritorio, y se desinstala desde
 Configuración de Windows. Tu sesión y tus ajustes viven en `%APPDATA%\TeleDrive`
 y sobreviven a las reinstalaciones.
+
+La app de escritorio sigue el modo de aplicaciones claro u oscuro de Windows,
+incluido el estilo oscuro de Windows 11. Para usar el color de énfasis actual de
+Windows en botones y otros elementos resaltados, activa **Usar el color de
+énfasis de Windows** en los ajustes de Apariencia. Ambas preferencias se
+actualizan cuando cambian en Windows.
 
 ### Linux (x86_64)
 

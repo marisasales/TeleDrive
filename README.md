@@ -14,7 +14,7 @@ Back up and browse your files using a private Telegram channel as storage.
 [![macOS](https://img.shields.io/badge/macOS-Apple%20Silicon-111111?style=for-the-badge&logo=apple&logoColor=white)](#requirements)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.4-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org)
 [![Compose](https://img.shields.io/badge/Compose%20Multiplatform-Material%203-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white)](https://www.jetbrains.com/compose-multiplatform/)
-[![Version](https://img.shields.io/badge/version-2.1.0-6750A4?style=for-the-badge)](#features)
+[![Version](https://img.shields.io/badge/version-2.2.0-6750A4?style=for-the-badge)](#features)
 [![Release](https://img.shields.io/github/v/release/Mahmud0808/TeleDrive?style=for-the-badge&logo=github&logoColor=white&color=1F883D)](https://github.com/Mahmud0808/TeleDrive/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/Mahmud0808/TeleDrive/total?style=for-the-badge&logo=github&logoColor=white&color=D97706)](https://github.com/Mahmud0808/TeleDrive/releases)
 [![License](https://img.shields.io/badge/license-Apache%202.0-6750A4?style=for-the-badge&logo=apache&logoColor=white)](LICENSE)
@@ -55,9 +55,9 @@ transfers and the entire UI layer, and all of them browse the same drive.
 - **Mobile file browsing**: Android grid separates folders and files, with folders first; select items with a long press
 - **Trash on Home**: Android Home shows the Trash with item count and total size; desktop keeps it in the sidebar
 - **Sync status**: Home shows pending files and folder changes and lets you start syncing; publish retries are scheduled on Android and desktop
-- **Appearance**: Android launch screen follows the saved theme and dynamic color preference
+- **Appearance**: Windows desktop follows the system light/dark setting and can use the current Windows accent color; Android supports saved theme and dynamic color
 - **Streaming**: video and audio play straight from Telegram with seeking, encrypted files included
-- **Previews**: images, PDFs, text and ZIP contents open inline
+- **Previews**: images, PDFs, text, ZIP contents, documents, spreadsheets and EPUBs open inline
 - **Multiple drives**: separate channels for personal, work or photos on one account
 - **Sharing**: files arrive from the Android share sheet, and identical bytes are never uploaded twice
 - **Transfers**: parallel queue with pause and resume that survives reboots
@@ -78,6 +78,11 @@ Download `TeleDrive-<version>.msi` from the [releases page](../../releases) and
 run it. It installs per user with no admin prompt, adds Start menu and desktop
 shortcuts, and uninstalls from Windows Settings. Your session and settings live
 in `%APPDATA%\TeleDrive` and survive reinstalls.
+
+The desktop app follows Windows' light or dark app-mode setting, including the
+Windows 11 dark color style. To use the current Windows accent color for buttons
+and other highlights, enable **Use the Windows accent color** in Appearance
+settings. Both preferences update when changed in Windows.
 
 ### Linux (x86_64)
 
