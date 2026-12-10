@@ -53,7 +53,6 @@ object MimeTypes {
         "heic" to "image/heic",
         "heif" to "image/heif",
         "apk" to "application/vnd.android.package-archive"
->>>>>>> 2924bd4 (Recognise .ts and other media extensions so they play as video or audio #164)
     )
 
     fun fromFileName(fileName: String): String {
