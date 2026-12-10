@@ -8,14 +8,22 @@ import androidx.compose.runtime.getValue
 
 @Composable
 actual fun systemDarkTheme(): Boolean {
+    if (WindowsColorScheme.isWindows) {
+        val appearance by WindowsColorScheme.appearance.collectAsState()
+        appearance?.prefersDark?.let { return it }
+    }
     val fallback = isSystemInDarkTheme()
     val linuxDark by LinuxColorScheme.prefersDark.collectAsState()
     return linuxDark ?: fallback
 }
 
 @Composable
-internal actual fun platformColorScheme(darkTheme: Boolean, dynamicColor: Boolean): ColorScheme? =
-    null
+internal actual fun platformColorScheme(darkTheme: Boolean, dynamicColor: Boolean): ColorScheme? {
+    if (!WindowsColorScheme.isWindows) return null
+    val appearance by WindowsColorScheme.appearance.collectAsState()
+    val accent = if (dynamicColor) appearance?.accent else null
+    return WindowsColorScheme.colorScheme(darkTheme, accent)
+}
 
 @Composable
 internal actual fun PlatformThemeSideEffects(darkTheme: Boolean) {

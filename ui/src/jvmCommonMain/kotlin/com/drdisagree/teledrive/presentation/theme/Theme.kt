@@ -14,9 +14,12 @@ fun TeleDriveTheme(
     desktopStyle: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    val baseColorScheme = platformColorScheme(darkTheme, dynamicColor)
+    val platformScheme = platformColorScheme(darkTheme, dynamicColor)
+    val baseColorScheme = platformScheme
         ?: if (darkTheme) BlueDarkColorScheme else BlueLightColorScheme
-    val colorScheme = if (desktopStyle) {
+    // Windows brings its own surfaces through the platform scheme; keep the
+    // desktop palette only where the platform has no opinion.
+    val colorScheme = if (desktopStyle && platformScheme == null) {
         if (darkTheme) baseColorScheme.copy(
             background = Color(0xFF0D1117),
             surface = Color(0xFF0D1117),

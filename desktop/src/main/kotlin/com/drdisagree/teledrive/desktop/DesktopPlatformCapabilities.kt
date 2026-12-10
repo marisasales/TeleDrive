@@ -21,7 +21,8 @@ class DesktopPlatformCapabilities : PlatformCapabilities {
 
     override val supportsScreenCaptureBlocking: Boolean = false
 
-    override val supportsDynamicColor: Boolean = false
+    override val supportsDynamicColor: Boolean =
+        System.getProperty("os.name").orEmpty().startsWith("Windows")
 
     override val isDesktop: Boolean = true
 

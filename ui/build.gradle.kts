@@ -37,6 +37,9 @@ kotlin {
         }
         named("desktopMain") {
             dependsOn(jvmCommonMain)
+            dependencies {
+                implementation(libs.jna.platform)
+            }
         }
         named("desktopTest") {
             dependencies {

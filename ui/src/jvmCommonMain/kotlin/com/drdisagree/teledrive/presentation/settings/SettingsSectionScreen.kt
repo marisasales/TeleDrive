@@ -190,6 +190,7 @@ import com.drdisagree.teledrive.resources.settings_uploads_new_files_soon
 import com.drdisagree.teledrive.resources.settings_uploads_photos_videos_soon
 import com.drdisagree.teledrive.resources.settings_uploads_stay_unencrypted_set
 import com.drdisagree.teledrive.resources.settings_use_wallpaper_colors_available
+import com.drdisagree.teledrive.resources.settings_use_windows_accent_color
 import com.drdisagree.teledrive.resources.settings_wi_fi_only
 import com.drdisagree.teledrive.resources.settings_wi_fi_only_summary
 import com.drdisagree.teledrive.resources.theme_dark
@@ -1245,7 +1246,13 @@ private fun AppearanceSection(state: SettingsUiState, viewModel: SettingsViewMod
         add(visible = capabilities.supportsDynamicColor) {
             SettingsSwitchRow(
                 title = stringResource(Res.string.settings_dynamic_color),
-                subtitle = stringResource(Res.string.settings_use_wallpaper_colors_available),
+                subtitle = stringResource(
+                    if (capabilities.isDesktop) {
+                        Res.string.settings_use_windows_accent_color
+                    } else {
+                        Res.string.settings_use_wallpaper_colors_available
+                    }
+                ),
                 checked = prefs.dynamicColor,
                 onChange = { value -> viewModel.update { it.copy(dynamicColor = value) } }
             )
