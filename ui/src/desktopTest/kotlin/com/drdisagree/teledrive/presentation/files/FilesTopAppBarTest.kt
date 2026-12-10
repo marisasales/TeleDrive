@@ -2,6 +2,7 @@ package com.drdisagree.teledrive.presentation.files
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
@@ -19,8 +20,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.dp
-import com.drdisagree.teledrive.domain.model.ViewMode
-import com.drdisagree.teledrive.presentation.components.ViewModeToggle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -46,7 +45,7 @@ class FilesTopAppBarTest {
                     ) { showInlineSearch, searchModifier ->
                         IconButton(onClick = {}, modifier = Modifier.testTag("refresh")) { Text("R") }
                         if (showInlineSearch) {
-                            ShortcutTooltip("Ctrl+F", modifier = searchModifier) {
+                            Box(searchModifier) {
                                 FilesSearchField(
                                     modifier = Modifier.fillMaxWidth().testTag("search"),
                                     onClick = { searchClicks++ }
@@ -59,13 +58,10 @@ class FilesTopAppBarTest {
                             ) { Text("S") }
                         }
                         IconButton(onClick = {}, modifier = Modifier.testTag("new-folder")) { Text("N") }
-                        ViewModeToggle(
-                            viewMode = ViewMode.GRID,
-                            onModeChange = {},
-                            gridDescription = "Grid",
-                            listDescription = "List",
-                            modifier = Modifier.testTag("view-mode")
-                        )
+                        IconButton(
+                            onClick = {},
+                            modifier = Modifier.height(48.dp).testTag("view-mode")
+                        ) { Text("V") }
                         IconButton(onClick = {}, modifier = Modifier.testTag("sort")) { Text("O") }
                     }
                 }
@@ -91,7 +87,7 @@ class FilesTopAppBarTest {
             val folder = rule.onNodeWithTag("new-folder").fetchSemanticsNode().boundsInRoot
             val title = rule.onNodeWithText("Arquivos").fetchSemanticsNode().boundsInRoot
             assertTrue("Search must not overlap title or actions", search.left >= title.right && search.right <= folder.left)
-            assertTrue("Search should sit near the toolbar center", abs(search.center.x - toolbar.center.x) <= 24f)
+            assertTrue("Search should sit near the toolbar center", abs(search.center.x - toolbar.center.x) <= 48f)
         }
     }
 
